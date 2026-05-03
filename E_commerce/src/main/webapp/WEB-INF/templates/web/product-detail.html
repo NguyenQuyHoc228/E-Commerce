@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web của tôi | DATN</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css">
+</head>
+<body>
+<div th:replace="~{web/header::header}"></div>
+
+<!-- Enhanced Product Detail Section -->
+<div class="small-container single-product">
+    <div class="row">
+        <!-- Product Image Gallery -->
+        <div class="col-2">
+            <div class="product-gallery">
+                <img th:src="@{'/api/uploadfile/upload/'+${product.thumbnailPhoto}}" width="100%" id="productImg" class="product-img">
+                
+                <div class="small-img-row">
+                    <th:block th:each="p, iterStat : ${listImageOfProduct}">
+                    <div class="small-img-col">
+                        <img th:src="@{'/api/uploadfile/upload/'+${p.link}}" th:alt="'Image ' + ${iterStat.count}" class="small-img">
+                    </div>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Information -->
+        <div class="col-2">
+            <div class="product-category">
+                <a th:href="@{'/products/'+${product.category.id}+'/page/1'}" class="category-link">Loại sản phẩm: [[${product.category.name}]]</a>
+            </div>
+            
+            <h1 class="product-title">[[${product.name}]]</h1>
+            
+            <div class="product-price">
+                <h4>Giá: [[${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}]] VND</h4>
+            </div>
+            
+            <div class="product-availability">
+                <span class="total-quantity">Số lượng sản phẩm: <strong>[[${product.quantity}]]</strong></span>
+                <p>-- </p>
+                <span class="available-quantity">Sản phẩm còn lại: <strong>[[${product.quantity - product.amount}]]</strong></span>
+            </div>
+
+            <!-- Add to cart section -->
+            <div class="product-actions">
+                <th:block th:if="${product.amount < product.quantity}">
+                    <div class="quantity-selector">
+                        <label for="quantity">Số lượng:</label>
+                        <div class="quantity-input">
+                            <button type="button" onclick="decrementQuantity()" class="quantity-btn">-</button>
+                            <input type="number" name="quantity" id="quantity" value="1" min="1" 
+                                   th:max="${product.quantity - product.amount}" class="quantity-field">
+                            <button type="button" onclick="incrementQuantity()" class="quantity-btn">+</button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn add-to-cart-btn" type="button" 
+                            th:onclick="'addProductToCart(\'' + ${product.id} + '\');'">
+                        <i class="fa fa-shopping-cart"></i> Thêm vào giỏ hàng
+                    </button>
+                </th:block>
+
+                <th:block th:if="${product.amount >= product.quantity}">
+                    <div class="sold-out-notice">
+                        <div class="btn sold-out">Sản phẩm đã hết hàng</div>
+                        <p class="restock-notification">Vui lòng quay lại sau hoặc xem các sản phẩm tương tự.</p>
+                    </div>
+                </th:block>
+            </div>
+            
+            <!-- Product specifications -->
+            <div class="product-specifications">
+                <h3>Thông tin sản phẩm</h3>
+                <table class="specs-table">
+                    <tr>
+                        <td>Thương hiệu:</td>
+                        <td><strong>[[${detail.brand}]]</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Màu sắc:</td>
+                        <td><strong>[[${detail.color}]]</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Vật liệu:</td>
+                        <td><strong>[[${detail.material}]]</strong></td>
+                    </tr>
+                </table>
+            </div>
+            
+            <!-- Product description -->
+            <div class="product-description">
+                <h3>Mô tả sản phẩm</h3>
+                <p>[[${detail.description}]]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Products Section -->
+<div class="small-container">
+    <div class="row row-2">
+        <h2>Sản phẩm liên quan</h2>
+        <a href="/products/0/page/1" class="view-more">Xem Thêm</a>
+    </div>
+</div>
+
+<div class="small-container">
+    <div class="row related-products">
+        <th:block th:each="u : ${listProductSame}">
+            <div class="col-4 product-card">
+                <a th:href="@{'/product-detail/'+${u.id}+'/'+${u.category.id}}" class="product-link">
+                    <div class="product-image">
+                        <img th:src="@{'/api/uploadfile/upload/'+${u.thumbnailPhoto}}" th:alt="${u.name}">
+                    </div>
+                    <div class="product-info">
+                        <h4 class="product-name">[[${u.name}]]</h4>
+                        <div class="rating">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star-half-o"></i>
+                            <i class="fa fa-star-o"></i>
+                        </div>
+                        <p class="product-price">[[${#numbers.formatDecimal(u.price, 0, 'COMMA', 0, 'POINT')}]] VND</p>
+                    </div>
+                </a>
+            </div>
+        </th:block>
+    </div>
+</div>
+
+<div th:replace="~{web/footer::footer}"></div>
+
+<!-- -------- js for toggle menu -------- -->
+<script>
+    var MenuItems = document.getElementById("MenuItems");
+
+    MenuItems.style.maxHeight = "0px";
+
+    function menutoggle() {
+        if (MenuItems.style.maxHeight == "0px") {
+            MenuItems.style.maxHeight = "200px"
+        }
+        else {
+            MenuItems.style.maxHeight = "0px"
+        }
+    }
+</script>
+
+<!-- Product Image Gallery Script -->
+<script>
+    var ProductImg = document.getElementById("productImg");
+    var SmallImg = document.getElementsByClassName("small-img");
+
+    SmallImg[0].onmouseover = function(){
+        ProductImg.src = SmallImg[0].src;
+    }
+
+    SmallImg[1].onmouseover = function(){
+        ProductImg.src = SmallImg[1].src;
+    }
+
+    SmallImg[2].onmouseover = function(){
+        ProductImg.src = SmallImg[2].src;
+    }
+
+    SmallImg[3].onmouseover = function(){
+        ProductImg.src = SmallImg[3].src;
+    }
+</script>
+
+<!-- Quantity Controls -->
+<script>
+    function incrementQuantity() {
+        var quantityInput = document.getElementById('quantity');
+        var maxValue = parseInt(quantityInput.getAttribute('max'));
+        var currentValue = parseInt(quantityInput.value);
+        
+        if (currentValue < maxValue) {
+            quantityInput.value = currentValue + 1;
+        }
+    }
+    
+    function decrementQuantity() {
+        var quantityInput = document.getElementById('quantity');
+        var currentValue = parseInt(quantityInput.value);
+        
+        if (currentValue > 1) {
+            quantityInput.value = currentValue - 1;
+        }
+    }
+</script>
+
+<!-- Add to Cart Ajax Script -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    function addProductToCart(id){
+        const quantity = document.getElementById('quantity').value;
+        $.ajax({
+            url: "/add-to-cart/" + id +"/"+ quantity,
+            type:"get",
+            success: function(response){
+                alert(response)
+            },
+            error: function (xhr){
+                alert("Có lỗi xảy ra. Vui lòng thử lại sau.");
+            },
+        });
+    }
+</script>
+</body>
+</html>

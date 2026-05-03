@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Trang web quản trị - Thống kê doanh thu</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="description" content="Mega Able Bootstrap admin template..." />
+    <meta name="keywords" content="bootstrap, admin dashboard..." />
+    <meta name="author" content="codedthemes" />
+
+    <!-- Favicon icon -->
+    <link rel="icon" th:href="@{/assets/images/favicon.ico}" type="image/x-icon">
+    <!-- Google font -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,500" rel="stylesheet">
+    <!-- Waves.css -->
+    <link rel="stylesheet" th:href="@{/assets/pages/waves/css/waves.min.css}" type="text/css" media="all">
+    <!-- Bootstrap -->
+    <link rel="stylesheet" type="text/css" th:href="@{/assets/css/bootstrap/css/bootstrap.min.css}">
+    <!-- Themify icon -->
+    <link rel="stylesheet" type="text/css" th:href="@{/assets/icon/themify-icons/themify-icons.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" type="text/css" th:href="@{/assets/icon/font-awesome/css/font-awesome.min.css}">
+    <!-- Scrollbar -->
+    <link rel="stylesheet" type="text/css" th:href="@{/assets/css/jquery.mCustomScrollbar.css}">
+    <!-- Style.css -->
+    <link rel="stylesheet" type="text/css" th:href="@{/assets/css/style.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/table.css}">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/profile.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto|Varela+Round">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    
+    <style>
+        .dashboard-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: none;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(45deg, #3f51b5, #2196f3);
+            color: white;
+            font-weight: 500;
+            border-bottom: none;
+            padding: 15px 20px;
+        }
+        
+        .card-header h5 {
+            margin: 0;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-header h5 i {
+            margin-right: 10px;
+        }
+        
+        .card-body {
+            padding: 20px;
+            background-color: #fff;
+        }
+        
+        .filter-section {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .filter-form .form-control {
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            padding: 8px 12px;
+            height: auto;
+        }
+        
+        .filter-form .form-control:focus {
+            box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.25);
+            border-color: #3f51b5;
+        }
+        
+        .btn-custom {
+            background: linear-gradient(45deg, #3f51b5, #2196f3);
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-weight: 500;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn-custom:hover {
+            background: linear-gradient(45deg, #303f9f, #1976d2);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+        }
+        
+        .stats-card {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .stats-card .icon {
+            position: absolute;
+            right: 15px;
+            bottom: 15px;
+            font-size: 48px;
+            opacity: 0.3;
+        }
+        
+        .stats-card .value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stats-card .label {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+        
+        .bg-users {
+            background: linear-gradient(45deg, #FF5722, #FF9800);
+        }
+        
+        .bg-revenue {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+        }
+        
+        .bg-orders {
+            background: linear-gradient(45deg, #9C27B0, #E91E63);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        
+        .date-picker-container {
+            position: relative;
+        }
+        
+        .date-picker-container i {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #3f51b5;
+        }
+        
+        .section-title {
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 500;
+            border-left: 5px solid #3f51b5;
+            padding-left: 10px;
+        }
+        
+        .dashboard-summary {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-card {
+                min-height: 100px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<!-- Pre-loader start -->
+<div class="theme-loader">
+    <div class="loader-track">
+        <div class="preloader-wrapper">
+            <div class="spinner-layer spinner-blue">
+                <div class="circle-clipper left"><div class="circle"></div></div>
+                <div class="gap-patch"><div class="circle"></div></div>
+                <div class="circle-clipper right"><div class="circle"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Pre-loader end -->
+
+<div id="pcoded" class="pcoded">
+    <div class="pcoded-overlay-box"></div>
+    <div class="pcoded-container navbar-wrapper">
+        <!-- Header -->
+        <div th:replace="~{admin/header::header}"></div>
+        <!-- End Header -->
+
+        <div class="pcoded-main-container">
+            <div class="pcoded-wrapper">
+                <!-- Left Sidebar -->
+                <div th:replace="~{admin/left::left}"></div>
+                <!-- End Left Sidebar -->
+
+                <!-- Body -->
+                <div class="pcoded-content">
+                    <div class="pcoded-inner-content">
+                        <div class="main-body">
+                            <div class="page-wrapper">
+                                <div class="page-body">
+                                    <!-- Page Header -->
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="dashboard-summary">
+                                                <h2><i class="fa fa-line-chart"></i> Thống kê doanh thu</h2>
+                                                <p class="text-muted">Xem tổng quan về doanh thu và người dùng trong khoảng thời gian đã chọn</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Stats Summary Cards -->
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="stats-card bg-users">
+                                                <div>
+                                                    <div class="value" th:text="${CountCustomer + CountSeller + CountAdmin}">450</div>
+                                                    <div class="label">Tổng người dùng</div>
+                                                </div>
+                                                <i class="fa fa-users icon"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                        
+                                          <div class="stats-card bg-revenue">
+											    <div>
+											        <div class="value" th:text="${#aggregates.sum(categoryRevenues) != null ? #numbers.formatDecimal(#aggregates.sum(categoryRevenues), 0, 'COMMA', 0, 'POINT') + ' VNĐ' : '0 VNĐ'}">12,500,000 VNĐ</div>
+											        <div class="label">Tổng doanh thu <p>(Số lượng * Giá) </p></div>
+											    </div>
+											    <i class="fa fa-money icon"></i>
+											</div>
+                                            
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="stats-card bg-orders">
+                                                <div>
+                                                    <div class="value" th:text="${categoryNames.size()}">8</div>
+                                                    <div class="label">Danh mục sản phẩm</div>
+                                                </div>
+                                                <i class="fa fa-th-large icon"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Filter Section -->
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="dashboard-card">
+                                                <div class="card-header">
+                                                    <h5><i class="fa fa-filter"></i> Bộ lọc thống kê</h5>
+                                                </div>
+                                                <div class="card-body">
+                                                    <form id="filterForm" action="/admin/revenue-statistics" method="get" class="filter-form">
+                                                        <div class="row">
+                                                            <div class="col-md-5">
+                                                                <div class="form-group date-picker-container">
+                                                                    <label><i class="fa fa-calendar"></i> Ngày bắt đầu</label>
+                                                                    <input type="date" name="startDate" class="form-control" th:value="${#dates.format(startDate, 'yyyy-MM-dd')}" />
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-5">
+                                                                <div class="form-group date-picker-container">
+                                                                    <label><i class="fa fa-calendar"></i> Ngày kết thúc</label>
+                                                                    <input type="date" name="endDate" class="form-control" th:value="${#dates.format(endDate, 'yyyy-MM-dd')}" />
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-2">
+                                                                <div class="form-group">
+                                                                    <label>&nbsp;</label>
+                                                                    <button type="submit" class="btn btn-custom btn-block">
+                                                                        <i class="fa fa-search"></i> Áp dụng
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Charts Section -->
+                                    <h4 class="section-title">Phân tích dữ liệu</h4>
+                                    <div class="row">
+                                        <!-- Pie Chart: Percent Type of User -->
+                                        <div class="col-xl-6 col-md-12">
+                                            <div class="dashboard-card">
+                                                <div class="card-header">
+                                                    <h5><i class="fa fa-pie-chart"></i> Tỷ lệ loại người dùng</h5>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div class="chart-container">
+                                                        <canvas id="myChart1"></canvas>
+                                                    </div>
+                                                    <div class="row mt-3">
+                                                        <div class="col-md-4 text-center">
+                                                            <div class="badge badge-primary p-2">Seller: <span th:text="${CountSeller}">125</span></div>
+                                                        </div>
+                                                        <div class="col-md-4 text-center">
+                                                            <div class="badge badge-info p-2">User: <span th:text="${CountCustomer}">300</span></div>
+                                                        </div>
+                                                        <div class="col-md-4 text-center">
+                                                            <div class="badge badge-warning p-2">Admin: <span th:text="${CountAdmin}">25</span></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Bar Chart: Revenue by Category -->
+                                        <div class="col-xl-6 col-md-12">
+                                            <div class="dashboard-card">
+                                                <div class="card-header">
+                                                    <h5><i class="fa fa-bar-chart"></i> Doanh thu theo danh mục</h5>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div class="chart-container">
+                                                        <canvas id="myChart2"></canvas>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Additional Analysis Section -->
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="dashboard-card">
+                                                <div class="card-header">
+                                                    <h5><i class="fa fa-table"></i> Phân tích chi tiết danh mục</h5>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-striped">
+                                                            <thead class="thead-dark">
+                                                                <tr>
+                                                                    <th>Danh mục</th>
+                                                                    <th>Doanh thu</th>
+                                                                    <th>% Tổng doanh thu</th>
+                                                                </tr>
+                                                            </thead>
+                                                            
+                                                            <tbody>
+															    <tr th:each="category, stat : ${categoryNames}">
+															        <td th:text="${category}">Danh mục 1</td>
+															        <td th:text="${#numbers.formatDecimal(categoryRevenues[stat.index], 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">1,000,000 VNĐ</td>
+															        <td th:with="totalRevenue=${#aggregates.sum(categoryRevenues)}">
+															            <div class="progress" style="height: 20px;">
+															                <div class="progress-bar" role="progressbar" 
+															                     th:style="'width:' + ${categoryRevenues[stat.index] * 100 / totalRevenue} + '%'" 
+															                     th:text="${#numbers.formatDecimal(categoryRevenues[stat.index] * 100 / totalRevenue, 1, 2)} + '%'">
+															                    25%
+															                </div>
+															            </div>
+															        </td>
+															    </tr>
+															</tbody>
+															                                                            
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Body -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script th:src="@{/assets/js/jquery/jquery.min.js}"></script>
+<script th:src="@{/assets/js/jquery-ui/jquery-ui.min.js}"></script>
+<script th:src="@{/assets/js/popper.js/popper.min.js}"></script>
+<script th:src="@{/assets/js/bootstrap/js/bootstrap.min.js}"></script>
+<script th:src="@{/assets/pages/waves/js/waves.min.js}"></script>
+<script th:src="@{/assets/js/jquery-slimscroll/jquery.slimscroll.js}"></script>
+<script th:src="@{/assets/js/modernizr/modernizr.js}"></script>
+<script th:src="@{/assets/js/SmoothScroll.js}"></script>
+<script th:src="@{/assets/js/jquery.mCustomScrollbar.concat.min.js}"></script>
+<script th:src="@{/assets/js/pcoded.min.js}"></script>
+<script th:src="@{/assets/js/vertical-layout.min.js}"></script>
+<script th:src="@{/assets/pages/dashboard/custom-dashboard.js}"></script>
+<script th:src="@{/assets/js/script.js}"></script>
+
+<!-- Chart Scripts với Thymeleaf -->
+<script th:inline="javascript">
+    // Lấy dữ liệu từ model Thymeleaf
+    const countSeller = [[${CountSeller}]];
+    const countCustomer = [[${CountCustomer}]];
+    const countAdmin = [[${CountAdmin}]];
+    const categoryNames = [[${categoryNames}]];
+    const categoryRevenues = [[${categoryRevenues}]];
+
+    // Biểu đồ Pie: Tỷ lệ loại người dùng
+    const ctx1 = document.getElementById('myChart1').getContext('2d');
+    new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+            labels: ['Seller', 'User', 'Admin'],
+            datasets: [{
+                data: [countSeller, countCustomer, countAdmin],
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56'],
+                borderColor: '#ffffff',
+                borderWidth: 2,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { 
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                title: { 
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label;
+                            let value = context.formattedValue;
+                            let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            let percentage = Math.round((context.raw / total) * 100);
+                            return `${label}: ${value} (${percentage}%)`;
+                        }
+                    }
+                }
+            },
+            cutout: '65%',
+            animation: {
+                animateScale: true,
+                animateRotate: true
+            }
+        }
+    });
+
+    // Biểu đồ Bar: Doanh thu theo danh mục
+    const ctx2 = document.getElementById('myChart2').getContext('2d');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: categoryNames,
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: categoryRevenues,
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)',
+                    'rgba(255, 159, 64, 0.7)',
+                    'rgba(199, 199, 199, 0.7)',
+                    'rgba(83, 102, 255, 0.7)',
+                    'rgba(40, 159, 64, 0.7)',
+                    'rgba(210, 199, 199, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)',
+                    'rgba(255, 159, 64, 1)',
+                    'rgba(199, 199, 199, 1)',
+                    'rgba(83, 102, 255, 1)',
+                    'rgba(40, 159, 64, 1)',
+                    'rgba(210, 199, 199, 1)'
+                ],
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        drawBorder: false,
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return value.toLocaleString() + ' VNĐ';
+                        }
+                    },
+                    title: { 
+                        display: true, 
+                        text: 'Doanh thu (VNĐ)',
+                        font: {
+                            size: 14
+                        }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    title: { 
+                        display: true, 
+                        text: 'Danh mục',
+                        font: {
+                            size: 14
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.y.toLocaleString() + ' VNĐ';
+                        }
+                    }
+                }
+            },
+            animation: {
+                duration: 2000,
+                easing: 'easeOutQuart'
+            }
+        }
+    });
+    
+    // Thêm hiệu ứng cho trang
+    $(document).ready(function() {
+        // Animate stats cards on load
+        $('.stats-card').each(function(index) {
+            $(this).delay(100 * index).animate({opacity: 1}, 500);
+        });
+        
+        // Add hover effect to table rows
+        $('tbody tr').hover(
+            function() {
+                $(this).addClass('table-hover');
+            },
+            function() {
+                $(this).removeClass('table-hover');
+            }
+        );
+    });
+</script>
+</body>
+</html>

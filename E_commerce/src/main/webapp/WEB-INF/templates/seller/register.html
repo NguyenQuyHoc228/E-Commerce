@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <title>Đăng ký Người bán</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="description" content="Đăng ký tài khoản người bán trên nền tảng thương mại điện tử." />
+    <meta name="keywords" content="đăng ký, người bán, thương mại điện tử" />
+    <meta name="author" content="Your Brand" />
+
+    <!-- Favicon -->
+    <link rel="icon" th:href="@{/assets/images/favicon.ico}" type="image/x-icon">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/assets/css/bootstrap/css/bootstrap.min.css}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" th:href="@{/assets/icon/font-awesome/css/font-awesome.min.css}">
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            font-family: 'Roboto', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .login-block {
+            max-width: 450px;
+            width: 100%;
+            margin: auto;
+        }
+        .auth-box {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+        .auth-box h3 {
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+        .form-control {
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #1e3c72;
+            box-shadow: none;
+        }
+        .btn-primary {
+            background: #1e3c72;
+            border: none;
+            padding: 12px;
+            font-weight: 500;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: #2a5298;
+        }
+        .text-danger {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .text-inverse a {
+            color: #1e3c72;
+            font-weight: 500;
+        }
+        .text-inverse a:hover {
+            color: #2a5298;
+            text-decoration: underline;
+        }
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+        .form-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Register Section -->
+    <section class="login-block">
+        <div class="auth-box card">
+            <div class="card-block">
+                <div class="text-center">
+                    <img th:src="@{/images/logo.png}" width="100" alt="logo.png">
+                </div>
+                <h3 class="text-center">Đăng ký Người bán</h3>
+
+                <form class="form-material" method="post" action="register">
+                    <p class="text-danger"></p>
+
+                    <div class="form-group">
+                        <input type="text" name="fullname" class="form-control" required>
+                        <label class="float-label">Họ và Tên</label>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="text" name="username" class="form-control" required>
+                        <label class="float-label">Tên người dùng</label>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <div class="form-group position-relative">
+                                <input type="password" name="password" id="password" class="form-control" required>
+                                <i class="fa fa-eye password-toggle" id="togglePassword"></i>
+                                <label class="float-label">Mật khẩu</label>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group position-relative">
+                                <input type="password" name="rppassword" id="rppassword" class="form-control" required>
+                                <i class="fa fa-eye password-toggle" id="toggleRpPassword"></i>
+                                <label class="float-label">Xác nhận mật khẩu</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row m-t-25 text-left">
+                        <div class="col-md-12 text-right">
+                            <a href="/seller/login" class="text-inverse">Đã có tài khoản? Đăng nhập</a>
+                        </div>
+                    </div>
+
+                    <div class="row m-t-30">
+                        <div class="col-md-12">
+                            <button type="submit" class="btn btn-primary btn-md btn-block">Đăng ký ngay</button>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12 text-center">
+                            <p class="text-inverse"><a href="/home">Quay lại trang chủ</a></p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script th:src="@{/assets/js/jquery/jquery.min.js}"></script>
+    <script th:src="@{/assets/js/bootstrap/js/bootstrap.min.js}"></script>
+    <script>
+        // Toggle password visibility for Password field
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#password');
+        togglePassword.addEventListener('click', function () {
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        // Toggle password visibility for Repeat Password field
+        const toggleRpPassword = document.querySelector('#toggleRpPassword');
+        const rppassword = document.querySelector('#rppassword');
+        toggleRpPassword.addEventListener('click', function () {
+            const type = rppassword.getAttribute('type') === 'password' ? 'text' : 'password';
+            rppassword.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    </script>
+</body>
+</html>

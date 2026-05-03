@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Header Dropdown</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .header {
+            background: linear-gradient(to bottom right, #7f8c6c, #cfd5c7);
+            padding: 20px 0;
+        }
+
+        .container {
+            width: 90%;
+            margin: auto;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo img {
+            width: 125px;
+        }
+
+        nav ul {
+            list-style-type: none;
+            display: flex;
+            align-items: center;
+        }
+
+        nav ul li {
+            margin: 0 15px;
+            position: relative;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: #333;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        nav ul li a:hover {
+            color: #ff523b;
+        }
+
+        /* Dropdown styles */
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 35px;
+            left: 0;
+            background-color: #fff;
+            border-radius: 6px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            min-width: 150px;
+        }
+
+        .dropdown-menu li {
+            width: 100%;
+            border-bottom: 1px solid #eee;
+        }
+
+        .dropdown-menu li:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-menu a {
+            padding: 10px 20px;
+            display: block;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .dropdown-menu a:hover {
+            background-color: #f2f2f2;
+        }
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+
+        .menu-icon {
+            display: none;
+            width: 28px;
+        }
+
+        /* Responsive cart badge */
+        .cart-badge {
+            font-weight: bold;
+            background: #fff;
+            border-radius: 50%;
+            padding: 2px 6px;
+        }
+
+        /* Responsive row */
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 40px;
+        }
+
+        .col-2 {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .col-2 h1 {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        .col-2 p {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #ff523b;
+            color: #fff;
+            padding: 10px 30px;
+            border-radius: 30px;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #e14c32;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- ------- header ------- -->
+<th:block th:fragment="header_home">
+    <div class="header">
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <a href="/home"><img src="images/logo.png" alt="Logo"></a>
+                </div>
+                <nav>
+                    <ul id="MenuItems">
+                        <li><a href="/home">Trang chủ</a></li>
+                        <li><a href="/products/0/page/1">Sản phẩm</a></li>
+
+                        <th:block th:if="${session.account != null}">
+                            <li><a href="/profile">Xin chào [[${session.info.fullname}]]</a></li>
+                            <li><a href="/logout">Đăng xuất</a></li>
+                        </th:block>
+
+                        <th:block th:if="${session.account == null}">
+                            <li class="dropdown">
+                                
+                                <ul class="dropdown-menu">
+                                    <li>Bạn là: <a href="/login">Khách hàng</a></li>
+                                    <li><a href="/seller/login">Nhân viên</a></li>
+                                    
+                                </ul>
+                            </li>
+                        </th:block>
+                    </ul>
+                </nav>
+
+                <div style="position: relative">
+                    <a href="/cart">
+                        <img src="images/cart.png" width="30px" height="30px" style="margin-right: 10px;">
+                        <th:block th:if="${count > 0}">
+                            <span class="cart-badge">[[${count}]]</span>
+                        </th:block>
+                    </a>
+                </div>
+
+                <img src="images/menu.png" class="menu-icon" onclick="menutoggle()">
+            </div>
+
+            <div class="row">
+                <div class="col-2">
+                    <h1>Dành thời gian của bạn<br>cho phong cách thời trang mới!</h1>
+                    <p>Thành công không phải lúc nào cũng là về sự vĩ đại. Mà là về sự kiên trì.<br>
+                        Làm việc chăm chỉ kiên trì sẽ đạt được thành công. Sự vĩ đại sẽ đến.</p>
+                    <a href="/products/0/page/1" class="btn">Khám phá ngay &#8594;</a>
+                </div>
+                <div class="col-2">
+                    <img src="images/image1.png" alt="Fashion Image">
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+<!-- -------End header ------- -->
+
+</body>
+</html>

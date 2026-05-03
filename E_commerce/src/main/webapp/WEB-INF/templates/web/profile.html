@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web của tôi | DATN</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-alpha1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css">
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.14.7/dist/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+    <link rel="stylesheet" th:href="@{/css/userprofile.css}"/>
+    <style>
+        :root {
+            --primary-color: #007bff; /* Đổi từ cam sang xanh */
+            --secondary-color: #0056b3; /* Xanh đậm hơn cho hover */
+            --accent-color: #4895ef;
+            --success-color: #4cc9f0;
+            --danger-color: #f72585;
+            --warning-color: #f8961e;
+            --info-color: #90e0ef;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --card-border-radius: 15px;
+            --box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        body {
+            background-color: #f9fafe;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .profile-container {
+            background-color: #fff;
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 20px;
+            color: white;
+            border-radius: var(--card-border-radius) var(--card-border-radius) 0 0;
+        }
+        
+        .profile-header h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .profile-sidebar {
+            background-color: #fff;
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            height: 100%;
+        }
+        
+        .profile-avatar {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+        }
+        
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .avatar-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .profile-name {
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .profile-email {
+            text-align: center;
+            color: #6c757d;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .profile-menu {
+            margin-top: 30px;
+        }
+        
+        .profile-menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .profile-menu-item:hover, .profile-menu-item.active {
+            background-color: rgba(0, 123, 255, 0.1); /* Phù hợp với màu xanh */
+            color: var(--primary-color);
+        }
+        
+        .profile-menu-item i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .profile-section {
+            background-color: #fff;
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            height: 100%;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .section-header h4 {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin: 0;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+        
+        .form-control {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #ced4da;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Phù hợp với màu xanh */
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .btn-profile {
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .avatar-modal .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .avatar-modal .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 15px 15px 0 0;
+            border-bottom: none;
+        }
+        
+        .avatar-modal .modal-footer {
+            border-top: none;
+        }
+        
+        .avatar-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 20px auto;
+            border: 3px solid var(--primary-color);
+        }
+        
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .file-upload {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .file-upload input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .upload-btn {
+            padding: 10px 20px;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #495057;
+            transition: all 0.3s;
+        }
+        
+        .upload-btn:hover {
+            background-color: #dee2e6;
+        }
+        
+        .upload-btn i {
+            margin-right: 8px;
+        }
+        
+        .alert {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-danger {
+            background-color: rgba(247, 37, 133, 0.1);
+            border: 1px solid rgba(247, 37, 133, 0.3);
+            color: var(--danger-color);
+        }
+        
+        .password-strength {
+            height: 5px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: width 0.3s;
+        }
+        
+        .strength-weak {
+            width: 33%;
+            background-color: var(--danger-color);
+        }
+        
+        .strength-medium {
+            width: 66%;
+            background-color: var(--warning-color);
+        }
+        
+        .strength-strong {
+            width: 100%;
+            background-color: var(--success-color);
+        }
+        
+        @media (max-width: 768px) {
+            .profile-sidebar {
+                margin-bottom: 20px;
+            }
+            
+            .profile-section {
+                margin-bottom: 20px;
+            }
+        }
+        
+        /* Thêm màu nền nhẹ cho khung thông tin cá nhân */
+        .profile-section {
+            background-color: #f8f9fe;
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            height: 100%;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        /* Tăng độ nổi bật cho các trường thông tin */
+        .form-group {
+            margin-bottom: 20px;
+            background-color: #ffffff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+        }
+
+        .form-group:hover {
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.1); /* Phù hợp với màu xanh */
+            transform: translateY(-2px);
+        }
+
+        /* Tạo điểm nhấn cho input khi focus */
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+            background-color: #fafbff;
+        }
+
+        /* Tăng độ nổi bật cho tiêu đề section */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .section-header h4 {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        /* Thêm màu nền nhẹ cho nút */
+        .btn-profile {
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0, 123, 255, 0.2); /* Phù hợp với màu xanh */
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{web/header::header}"></div>
+
+<div class="container profile-container">
+    <div class="profile-header">
+        <div class="container">
+            <h3><i class="bi bi-person-circle"></i> Thông tin tài khoản</h3>
+        </div>
+    </div>
+    
+    <div class="container py-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 mb-4">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar">
+                        <th:block th:if="${session.info.linkAVT == null}">
+                            <img src="https://st3.depositphotos.com/15648834/17930/v/600/depositphotos_179308454-stock-illustration-unknown-person-silhouette-glasses-profile.jpg" alt="Avatar">
+                        </th:block>
+                        <th:block th:if="${session.info.linkAVT}">
+                            <img th:src="@{'/api/uploadfile/upload/' + ${session.info.linkAVT}}" alt="Avatar">
+                        </th:block>
+                        <div class="avatar-overlay" data-toggle="modal" data-target="#avatarModal">
+                            <i class="fa fa-camera"></i>
+                        </div>
+                    </div>
+                    
+                    <h5 class="profile-name">[[${session.info.fullname}]]</h5>
+                    <p class="profile-email">[[${session.info.email}]]</p>
+                    
+                    <div class="profile-menu">
+                        <a href="#" class="profile-menu-item active">
+                            <i class="bi bi-person"></i> Thông tin cá nhân
+                        </a>
+                        <a href="/transaction-history" class="profile-menu-item">
+                            <i class="bi bi-clock-history"></i> Lịch sử giao dịch
+                        </a>
+                        <a href="/address" class="profile-menu-item">
+                            <i class="bi bi-geo-alt"></i> Danh sách địa chỉ
+                        </a>
+                        <a href="/card" class="profile-menu-item">
+                            <i class="bi bi-credit-card"></i> Danh sách thẻ
+                        </a>
+                        <a href="#" class="profile-menu-item">
+                            <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Profile Information -->
+            <div class="col-lg-5 mb-4">
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h4><i class="bi bi-person-lines-fill"></i> Cài đặt hồ sơ</h4>
+                    </div>
+                    
+                    <th:block th:if="${message1}">
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-circle"></i> [[${message1}]]
+                        </div>
+                    </th:block>
+                    
+                    <form action="/edit-profile" method="post">
+                        <div class="form-group">
+                            <label class="form-label" for="fullname">Họ và Tên</label>
+                            <input type="text" id="fullname" name="fullname" class="form-control" placeholder="Nhập họ và tên" th:value="${session.info.fullname}">
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="phone">Số điện thoại</label>
+                                    <input type="text" id="phone" name="phone" class="form-control" placeholder="Nhập số điện thoại" th:value="${session.info.phone}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label" for="birthday">Ngày sinh</label>
+                                    <input type="date" id="birthday" name="birthday" class="form-control" th:value="${session.info.bithday}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email</label>
+                            <input type="email" id="email" name="email" class="form-control" placeholder="Nhập email" th:value="${session.info.email}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="username">Tên người dùng</label>
+                            <input type="text" id="username" name="username" class="form-control" placeholder="Nhập tên người dùng" th:value="${session.account.userName}">
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary btn-profile">
+                                <i class="bi bi-check2"></i> Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Change Password -->
+            <div class="col-lg-4">
+                <div class="profile-section">
+                    <div class="section-header">
+                        <h4><i class="bi bi-shield-lock"></i> Thay đổi mật khẩu</h4>
+                    </div>
+                    
+                    <th:block th:if="${message2}">
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-circle"></i> [[${message2}]]
+                        </div>
+                    </th:block>
+                    
+                    <form action="/change-password" method="post">
+                        <div class="form-group">
+                            <label class="form-label" for="oldpassword">Mật khẩu hiện tại</label>
+                            <input type="password" id="oldpassword" name="oldpassword" class="form-control" placeholder="Nhập mật khẩu hiện tại">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="newpassword">Mật khẩu mới</label>
+                            <input type="password" id="newpassword" name="newpassword" class="form-control" placeholder="Nhập mật khẩu mới" onkeyup="checkPasswordStrength(this.value)">
+                            <div class="password-strength mt-2">
+                                <div id="passwordStrengthBar" class="password-strength-bar"></div>
+                            </div>
+                            <small id="passwordStrengthText" class="form-text text-muted"></small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="confirmpassword">Xác nhận mật khẩu</label>
+                            <input type="password" id="confirmpassword" name="confirmpassword" class="form-control" placeholder="Nhập lại mật khẩu mới" onkeyup="checkPasswordMatch()">
+                            <small id="passwordMatchText" class="form-text"></small>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary btn-profile" id="savePasswordBtn">
+                                <i class="bi bi-shield-check"></i> Cập nhật mật khẩu
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Avatar Change Modal -->
+<div class="modal fade avatar-modal" id="avatarModal" tabindex="-1" role="dialog" aria-labelledby="avatarModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="avatarModalLabel">Cập nhật ảnh đại diện</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <form action="/change-avt" method="post" enctype="multipart/form-data">
+                <div class="modal-body text-center">
+                    <div class="avatar-preview">
+                        <th:block th:if="${session.info.linkAVT == null}">
+                            <img src="https://st3.depositphotos.com/15648834/17930/v/600/depositphotos_179308454-stock-illustration-unknown-person-silhouette-glasses-profile.jpg" id="blah" alt="your avatar">
+                        </th:block>
+                        <th:block th:if="${session.info.linkAVT}">
+                            <img th:src="@{'/api/uploadfile/upload/' + ${session.info.linkAVT}}" id="blah" alt="your avatar">
+                        </th:block>
+                    </div>
+                    
+                    <div class="file-upload">
+                        <input type="file" name="avatar" onchange="readURL(this);">
+                        <div class="upload-btn">
+                            <i class="fa fa-upload"></i> Chọn ảnh
+                        </div>
+                    </div>
+                    
+                    <p class="text-muted small">Hỗ trợ định dạng: JPG, PNG. Kích thước tối đa: 5MB</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{web/footer::footer}"></div>
+
+<!-- -------- js for toggle menu -------- -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var MenuItems = document.getElementById("MenuItems");
+        
+        if (MenuItems) {
+            MenuItems.style.maxHeight = "0px";
+            
+            function menutoggle() {
+                if (MenuItems.style.maxHeight == "0px") {
+                    MenuItems.style.maxHeight = "200px";
+                } else {
+                    MenuItems.style.maxHeight = "0px";
+                }
+            }
+        } else {
+            console.warn("MenuItems element not found!");
+        }
+    });
+</script>
+<script>
+    function readURL(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                $('#blah').attr('src', e.target.result);
+            };
+
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    
+    function checkPasswordStrength(password) {
+        var strength = 0;
+        var strengthBar = document.getElementById("passwordStrengthBar");
+        var strengthText = document.getElementById("passwordStrengthText");
+        
+        if (password.length == 0) {
+            strengthBar.className = "password-strength-bar";
+            strengthText.innerHTML = "";
+            return;
+        }
+        
+        // If password contains both lower and uppercase characters
+        if (password.match(/([a-z].*[A-Z])|([A-Z].*[a-z])/)) strength += 1;
+        
+        // If it has numbers and characters
+        if (password.match(/([0-9])/)) strength += 1;
+        
+        // If it has one special character
+        if (password.match(/([!,%,&,@,#,$,^,*,?,_,~])/)) strength += 1;
+        
+        // If password is greater than 8 characters
+        if (password.length > 7) strength += 1;
+        
+        // Display the result
+        if (strength < 2) {
+            strengthBar.className = "password-strength-bar strength-weak";
+            strengthText.innerHTML = "Yếu";
+            strengthText.style.color = "#f72585";
+        } else if (strength == 2) {
+            strengthBar.className = "password-strength-bar strength-medium";
+            strengthText.innerHTML = "Trung bình";
+            strengthText.style.color = "#f8961e";
+        } else {
+            strengthBar.className = "password-strength-bar strength-strong";
+            strengthText.innerHTML = "Mạnh";
+            strengthText.style.color = "#4cc9f0";
+        }
+    }
+    
+    function checkPasswordMatch() {
+        var password = document.getElementById("newpassword").value;
+        var confirmPassword = document.getElementById("confirmpassword").value;
+        var matchText = document.getElementById("passwordMatchText");
+        
+        if (confirmPassword.length == 0) {
+            matchText.innerHTML = "";
+            return;
+        }
+        
+        if (password != confirmPassword) {
+            matchText.innerHTML = "Mật khẩu không khớp";
+            matchText.style.color = "#f72585";
+        } else {
+            matchText.innerHTML = "Mật khẩu khớp";
+            matchText.style.color = "#4cc9f0";
+        }
+    }
+</script>
+
+<script>
+    $('#myModal').on('shown.bs.modal', function () {
+        $('#myInput').trigger('focus')
+    })
+</script>
+</body>
+</html>

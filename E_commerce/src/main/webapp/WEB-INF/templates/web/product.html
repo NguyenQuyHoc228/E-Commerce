@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web của tôi | DATN</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+<div th:replace="~{web/header::header}"></div>
+
+<div class="small-container product-section">
+    <div class="filter-row">
+        <h2>Tất cả sản phẩm</h2>
+
+        <div class="filter-controls">
+            <div class="search-container">
+                <form action="/search" method="get">
+                    <input th:value="${txtSearch}" type="text" name="text" placeholder="Tìm kiếm sản phẩm...">
+                    <input type="hidden" name="pagenumber" th:value="${1}">
+                    <button type="submit">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            
+            <div class="category-filter">
+                <label>Thương hiệu</label>
+                <select onchange="location = this.value;">
+                    <option value="/product/0/page/1">Chọn danh mục</option>
+                    <th:block th:each="t : ${listAllCategory}">
+                        <option th:value="@{'/products/'+${t.id}+'/page/'+${1}}" th:selected="${t.id == targetactive}">[[${t.name}]]</option>
+                    </th:block>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="product-grid">
+        <th:block th:each="p : ${listAllProduct}">
+            <div class="product-card">
+                <div class="product-image">
+                    <a th:href="@{'/product-detail/'+${p.id}+'/'+${p.category.id}}">
+                        <img th:src="@{'/api/uploadfile/upload/' + ${p.thumbnailPhoto}}" alt="Product Image">
+                    </a>
+                </div>
+                <div class="product-info">
+                    <h4 class="product-name">[[${p.name}]]</h4>
+                    <div class="rating">
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star-half-o"></i>
+                        <i class="fa fa-star-o"></i>
+                    </div>
+                    <p class="product-price" th:text="${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></p>
+                    
+                    <th:block th:if="${p.amount < p.quantity}">
+                        <input type="hidden" class="product-quantity" th:value="1">
+                        <button class="add-to-cart-btn" th:onclick="'addProductToCart(\'' + ${p.id} + '\', this);'">
+                            <i class="fa fa-shopping-cart"></i> Thêm vào giỏ hàng
+                        </button>
+                    </th:block>
+
+                    <th:block th:if="${p.amount >= p.quantity}">
+                        <button class="sold-out-btn">
+                            <i class="fa fa-ban"></i> Hết hàng
+                        </button>
+                    </th:block>
+                </div>
+            </div>
+        </th:block>
+    </div>
+
+    <div class="pagination">
+        <th:block th:if="${isSearch}">
+            <th:block th:if="${tag>1}">
+                <a class="page-nav prev" th:href="@{'/search?text='+${txtSearch}+'&pagenumber='+ ${tag - 1 }}">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+            </th:block>
+            
+            <th:block th:each="i : ${#numbers.sequence(1, endPage)}">
+                <a th:href="@{'/search?text='+${txtSearch}+'&pagenumber='+${i}}">
+                    <span th:class="${tag == i ? 'active-page' : ''}">[[${i}]]</span>
+                </a>
+            </th:block>
+
+            <th:block th:if="${tag<endPage}">
+                <a class="page-nav next" th:href="@{'/search?text='+${txtSearch}+'&pagenumber='+ ${tag + 1 }}">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+            </th:block>
+        </th:block>
+
+        <th:block th:if="${!isSearch}">
+            <th:block th:if="${tag>1}">
+                <a class="page-nav prev" th:href="@{'/products/'+${targetactive }+'/page/'+ ${tag - 1 }}">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+            </th:block>
+            
+            <th:block th:each="i : ${#numbers.sequence(1, endPage)}">
+                <a th:href="@{'/products/'+${targetactive}+'/page/'+${i}}">
+                    <span th:class="${tag == i ? 'active-page' : ''}">[[${i}]]</span>
+                </a>
+            </th:block>
+
+            <th:block th:if="${tag<endPage}">
+                <a class="page-nav next" th:href="@{'/products/'+${targetactive }+'/page/'+ ${tag + 1 }}">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+            </th:block>
+        </th:block>
+    </div>
+</div>
+
+<div id="toast-notification" class="toast-notification">
+    <i class="fa fa-check-circle"></i>
+    <span id="notification-message"></span>
+</div>
+
+<!-- CSS cho phần giữa -->
+<style>
+    /* Biến CSS */
+    :root {
+        --primary-color: #4a6741;
+        --secondary-color: #7f8c6c;
+        --accent-color: #e9a84c;
+        --text-color: #333;
+        --border-color: #e0e0e0;
+        --shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Phần container chính */
+    .small-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .product-section {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        padding: 25px;
+    }
+
+    /* Phần lọc và tìm kiếm */
+    .filter-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+        flex-wrap: wrap;
+    }
+
+    .filter-row h2 {
+        font-size: 24px;
+        color: var(--primary-color);
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .filter-controls {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    /* Ô tìm kiếm */
+    .search-container {
+        position: relative;
+        width: 280px;
+    }
+
+    .search-container input[type="text"] {
+        width: 100%;
+        padding: 10px 15px;
+        padding-right: 40px;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+
+    .search-container input[type="text"]:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 0 2px rgba(127, 140, 108, 0.2);
+    }
+
+    .search-container button {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: var(--primary-color);
+    }
+
+    /* Bộ lọc thương hiệu */
+    .category-filter {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .category-filter label {
+        font-size: 14px;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .category-filter select {
+        padding: 8px 15px;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background-color: white;
+        min-width: 180px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .category-filter select:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+    }
+
+    /* Lưới sản phẩm */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    /* Card sản phẩm */
+    .product-card {
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        transition: all 0.3s;
+        background: white;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow);
+        border-color: transparent;
+    }
+
+    .product-image {
+        position: relative;
+        overflow: hidden;
+        height: 200px;
+    }
+
+    .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+
+    .product-card:hover .product-image img {
+        transform: scale(1.08);
+    }
+
+    .product-info {
+        padding: 15px;
+    }
+
+    .product-name {
+        font-size: 15px;
+        margin: 0 0 10px;
+        font-weight: 500;
+        height: 40px;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .rating {
+        color: #ffc107;
+        margin-bottom: 10px;
+    }
+
+    .product-price {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 15px;
+    }
+
+    /* Buttons */
+    .add-to-cart-btn, .sold-out-btn {
+        width: 100%;
+        padding: 8px 0;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+
+    .add-to-cart-btn {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    .add-to-cart-btn:hover {
+        background-color: var(--accent-color);
+    }
+
+    .sold-out-btn {
+        background-color: #e0e0e0;
+        color: #666;
+        cursor: not-allowed;
+    }
+
+    /* Phân trang */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .pagination a {
+        text-decoration: none;
+        color: var(--text-color);
+    }
+
+    .pagination span {
+        display: inline-block;
+        width: 35px;
+        height: 35px;
+        line-height: 35px;
+        text-align: center;
+        border-radius: 50%;
+        background-color: #f5f5f5;
+        transition: all 0.3s;
+    }
+
+    .pagination span.active-page {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    .pagination span:hover:not(.active-page) {
+        background-color: #e0e0e0;
+    }
+
+    .page-nav {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background-color: #f5f5f5;
+        transition: all 0.3s;
+    }
+
+    .page-nav:hover {
+        background-color: var(--secondary-color);
+        color: white;
+    }
+
+    /* Toast notification */
+    .toast-notification {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background-color: #333;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        z-index: 1000;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.3s;
+    }
+
+    .toast-notification.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .toast-notification.success {
+        background-color: #4caf50;
+    }
+
+    .toast-notification.error {
+        background-color: #f44336;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .filter-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .filter-controls {
+            width: 100%;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .search-container {
+            width: 100%;
+        }
+
+        .category-filter {
+            width: 100%;
+        }
+
+        .category-filter select {
+            width: 100%;
+        }
+
+        .product-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        }
+    }
+</style>
+
+<!-- Thêm jQuery nếu chưa có -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- JS dành cho thêm sản phẩm vào giỏ hàng -->
+<script>
+    function addProductToCart(id, button) {
+        // Lấy số lượng từ input tương ứng với sản phẩm
+        const quantityInput = button.previousElementSibling;
+        const quantity = quantityInput.value;
+
+        // Gửi yêu cầu AJAX để thêm sản phẩm vào giỏ hàng
+        $.ajax({
+            url: "/add-to-cart/" + id + "/" + quantity,
+            type: "GET",
+            success: function(response) {
+                showNotification(response, 'success');
+            },
+            error: function(xhr) {
+                // Xử lý lỗi chi tiết hơn
+                let errorMessage = "Đã xảy ra lỗi. Vui lòng thử lại sau.";
+                if (xhr.status === 401) {
+                    errorMessage = "Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.";
+                } else if (xhr.status === 400) {
+                    errorMessage = "Sản phẩm không hợp lệ hoặc số lượng không đủ.";
+                }
+                showNotification(errorMessage, 'error');
+            }
+        });
+    }
+
+    function showNotification(message, type) {
+        const toast = document.getElementById('toast-notification');
+        const notificationMessage = document.getElementById('notification-message');
+        
+        toast.className = 'toast-notification show';
+        if (type) {
+            toast.classList.add(type);
+        }
+        
+        notificationMessage.textContent = message;
+        
+        setTimeout(function() {
+            toast.className = 'toast-notification';
+        }, 3000);
+    }
+</script>
+</body>
+</html>

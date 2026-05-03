@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+<div th:fragment="left">
+  <nav class="pcoded-navbar">
+    <div class="sidebar_toggle">
+      <a href="#"><i class="icon-close icons"></i></a>
+    </div>
+    <div class="pcoded-inner-navbar main-menu">
+      <div class="">
+        <div class="main-menu-header">
+          <img class="img-80 img-radius"
+               src="https://st3.depositphotos.com/15648834/17930/v/600/depositphotos_179308454-stock-illustration-unknown-person-silhouette-glasses-profile.jpg"
+               alt="User-Profile-Image">
+          <div class="user-details">
+            <span id="more-details">[[${session.info.fullname}]]<i class="fa fa-caret-down"></i></span>
+          </div>
+        </div>
+
+        <div class="main-menu-content">
+          <ul>
+            <li class="more-details"><a href="/admin/profile?check=3"><i
+                    class="ti-user"></i>Xem Hồ sơ</a> <a href="#!"><i
+                    class="ti-settings"></i>Cài đặt</a> <a
+                    href="/admin/logout"><i
+                    class="ti-layout-sidebar-left"></i>Đăng xuất</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pcoded-navigation-label"
+           data-i18n="nav.category.navigation">Cách trình bày</div>
+      <ul class="pcoded-item pcoded-left-item">
+        <li class="active"><a href="/admin/home"
+                              class="waves-effect waves-dark"> <span class="pcoded-micon"><i
+                class="ti-home"></i><b>D</b></span> <span class="pcoded-mtext"
+                                                          data-i18n="nav.dash.main">Bảng điều khiển</span> <span
+                class="pcoded-mcaret"></span>
+        </a></li>
+
+      </ul>
+      <div class="pcoded-navigation-label" data-i18n="nav.category.forms">Quản lý người dùng</div>
+      <ul class="pcoded-item pcoded-left-item">
+        <li><a href="/admin/list-user/1"
+               class="waves-effect waves-dark"> <span class="pcoded-micon"><i
+                class="ti-layers"></i><b>FC</b></span> <span class="pcoded-mtext"
+                                                             data-i18n="nav.form-components.main">Tài khoản người dùng</span> <span
+                class="pcoded-mcaret"></span>
+        </a></li>
+        <li><a href="/admin/list-customerinfo/1"
+               class="waves-effect waves-dark"> <span class="pcoded-micon"><i
+                class="ti-layers"></i><b>FC</b></span> <span class="pcoded-mtext"
+                                                             data-i18n="nav.form-components.main">Thông tin khách hàng</span> <span
+                class="pcoded-mcaret"></span>
+        </a></li>
+        <li><a href="/admin/list-address/1"
+               class="waves-effect waves-dark"> <span class="pcoded-micon"><i
+                class="ti-layers"></i><b>FC</b></span> <span class="pcoded-mtext"
+                                                             data-i18n="nav.form-components.main">Địa chỉ người dùng</span> <span
+                class="pcoded-mcaret"></span>
+        </a></li>
+        <li><a href="/admin/list-card/1"
+               class="waves-effect waves-dark"> <span class="pcoded-micon"><i
+                class="ti-layers"></i><b>FC</b></span> <span class="pcoded-mtext"
+                                                             data-i18n="nav.form-components.main">Thẻ người dùng</span> <span
+                class="pcoded-mcaret"></span>
+        </a></li>
+
+      </ul>
+      <div class="pcoded-navigation-label" data-i18n="nav.category.forms">Báo cáo
+        &amp; Thống kê</div>
+      <ul class="pcoded-item pcoded-left-item">
+      <!--   <li><a href="/admin/statistics"
+               class="waves-effect waves-dark"> <span class="pcoded-micon"><i
+                class="ti-layers"></i><b>FC</b></span> <span class="pcoded-mtext"
+                                                             data-i18n="nav.form-components.main">Thống kê doanh mục</span> <span
+                class="pcoded-mcaret"></span>
+        </a></li> -->
+         <li><a href="/admin/revenue-statistics"
+               class="waves-effect waves-dark"> <span class="pcoded-micon"><i
+                class="ti-layers"></i><b>FC</b></span> <span class="pcoded-mtext"
+                                                             data-i18n="nav.form-components.main">Tỷ lệ doanh thu</span> <span
+                class="pcoded-mcaret"></span>
+        </a></li>
+      </ul>
+    </div>
+  </nav>
+</div>
+</body>
+</html>

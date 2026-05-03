@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Web | DATN</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .small-container {
+            max-width: 1080px;
+            margin: auto;
+            padding: 0 25px;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin: 30px 0;
+        }
+
+        /* Categories Section */
+        .categories {
+            padding: 40px 0;
+        }
+
+        .col-3 {
+            flex-basis: 30%;
+            min-width: 250px;
+            margin-bottom: 30px;
+            transition: transform 0.5s;
+        }
+
+        .col-3 img {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .col-3:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Featured Products Section */
+        .title {
+            position: relative;
+            text-align: center;
+            margin: 60px auto 40px;
+            color: #555;
+            font-size: 28px;
+        }
+
+        .title::after {
+            content: '';
+            background: #ff523b;
+            width: 80px;
+            height: 5px;
+            border-radius: 5px;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Product Card Styling */
+        .col-4 {
+            flex-basis: 23%;
+            min-width: 200px;
+            padding: 0;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            background: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .col-4:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .col-4 img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            transition: all 0.5s;
+        }
+
+        .col-4:hover img {
+            transform: scale(1.05);
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .col-4 h4 {
+            color: #333;
+            font-weight: 500;
+            font-size: 16px;
+            margin: 0 0 8px;
+            height: 40px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .rating {
+            color: #ff523b;
+            margin: 10px 0;
+        }
+
+        .col-4 p {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ff523b;
+            margin-top: 5px;
+        }
+
+        .price-tag {
+            display: inline-block;
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #ff523b;
+            margin-top: 8px;
+        }
+
+       .quick-view {
+    background: rgba(255, 82, 59, 0.8);
+    color: white;
+    width: 100%;
+    padding: 10px 0;
+    position: absolute;
+    bottom: -40px;
+    left: 0;
+    text-align: center;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* Khi hover vào .col-4 thì .quick-view đổi nền màu xanh rêu */
+.col-4:hover .quick-view {
+    bottom: 0;
+    background: #556B2F; /* màu xanh rêu */
+}
+
+
+       
+
+        /* Testimonials */
+        .testimonial {
+            padding: 60px 0;
+        }
+
+        .testimonial .col-3 {
+            text-align: center;
+            padding: 25px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            background: white;
+            transition: transform 0.5s;
+        }
+
+        .testimonial .col-3:hover {
+            transform: translateY(-10px);
+        }
+
+        .testimonial .col-3 img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-top: 20px;
+        }
+
+        .testimonial .col-3 h3 {
+            font-weight: 600;
+            color: #444;
+            font-size: 18px;
+            margin-top: 15px;
+        }
+
+        .fa.fa-quote-left {
+            font-size: 24px;
+            color: #ff523b;
+            margin-bottom: 15px;
+        }
+
+        /* Brands */
+        .brands {
+            margin: 60px auto;
+        }
+
+        .col-5 {
+            width: 160px;
+            filter: grayscale(100%);
+            transition: filter 0.5s;
+            cursor: pointer;
+        }
+
+        .col-5:hover {
+            filter: grayscale(0);
+        }
+
+        .col-5 img {
+            width: 100%;
+        }
+
+        /* Categories Badge */
+        .category-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ff523b;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Discount Badge */
+        .discount-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #28a745;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Media Query for responsive */
+        @media only screen and (max-width: 800px) {
+            .row {
+                justify-content: center;
+            }
+            
+            .col-4 {
+                flex-basis: 45%;
+                margin: 10px;
+            }
+            
+            .col-3 {
+                flex-basis: 100%;
+            }
+            
+            .col-2 {
+                flex-basis: 100%;
+                text-align: center;
+            }
+            
+            .offer .row {
+                flex-direction: column-reverse;
+            }
+            
+            .col-2 .offer-img {
+                padding: 40px 0;
+            }
+        }
+
+        @media only screen and (max-width: 600px) {
+            .col-4 {
+                flex-basis: 100%;
+            }
+            
+            .col-5 {
+                width: 100px;
+                margin: 0 auto;
+            }
+            
+            .testimonial .col-3 {
+                flex-basis: 100%;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<th:block th:replace="~{web/header-home::header_home}">
+</th:block>
+
+<div class="categories">
+    <div class="small-container">
+        <div class="row">
+            <div class="col-3">
+                <img src="images/category-1.jpg">
+            </div>
+            <div class="col-3">
+                <img src="images/category-2.jpg">
+            </div>
+            <div class="col-3">
+                <img src="images/category-3.jpg">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ------- featured products ------- -->
+<div class="small-container">
+    <h2 class="title">Sản phẩm nổi bật</h2>
+    <div class="row">
+        <th:block th:each="p : ${listtop8product}">
+            <div class="col-4">
+                <a th:href="@{'/product-detail/'+${p.id}+'/'+${p.category.id}}">
+                    <span class="category-badge" th:text="${p.category.name}">Thời trang</span>
+                    <img th:src="@{'/api/uploadfile/upload/' + ${p.thumbnailPhoto}}">
+                    <div class="quick-view">Xem chi tiết</div>
+                </a>
+                <div class="product-info">
+                    <h4>[[${p.name}]]</h4>
+                    <div class="rating">
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star-half-o"></i>
+                        <i class="fa fa-star-o"></i>
+                    </div>
+                    <p class="price-tag">[[${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')}]] VND</p>
+                </div>
+            </div>
+        </th:block>
+    </div>
+    
+    <h2 class="title">Sản phẩm mới nhất</h2>
+    <div class="row">
+        <th:block th:each="p : ${listlast4product}">
+            <div class="col-4">
+                <a th:href="@{'/product-detail/'+${p.id}+'/'+${p.category.id}}">
+                    <span class="category-badge" th:text="${p.category.name}">Thời trang</span>
+                    <span class="discount-badge">Mới</span>
+                    <img th:src="@{'/api/uploadfile/upload/' + ${p.thumbnailPhoto}}">
+                    <div class="quick-view">Xem chi tiết</div>
+                </a>
+                <div class="product-info">
+                    <h4>[[${p.Name}]]</h4>
+                    <div class="rating">
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star"></i>
+                        <i class="fa fa-star-half-o"></i>
+                        <i class="fa fa-star-o"></i>
+                    </div>
+                    <p class="price-tag">[[${#numbers.formatDecimal(p.price, 0, 'COMMA', 0, 'POINT')}]] VND</p>
+                </div>
+            </div>
+        </th:block>
+    </div>
+</div>
+
+<!-- ------- offer ------- -->
+<div class="small-container">
+    <div class="offer">
+        <div class="row">
+            <div class="col-2">
+                <img src="images/exclusive.png" class="offer-img" alt="Mi Smart Band 4">
+            </div>
+            <div class="col-2">
+                <p class="exclusive-label">Chỉ có trên RedStore</p>
+                <h1>Vòng đeo tay thông minh 4</h1>
+                <small>Mi Smart Band 4 có màn hình cảm ứng toàn màu AMOLED lớn hơn 39,9% (so với Mi Band 3) với độ sáng có thể điều chỉnh, vì vậy mọi thứ đều rõ nét nhất có thể.</small>
+                <br>
+                <a href="/products/1/page/1" class="btn">Mua ngay →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.small-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.offer {
+    background: linear-gradient(135deg, #e0f7fa 0%, #ffffff 100%);
+    border-radius: 15px;
+    padding: 40px;
+    margin: 60px 0;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.offer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('https://www.transparenttextures.com/patterns/clean-gray-paper.png');
+    opacity: 0.3;
+    z-index: 0;
+}
+
+.offer:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+}
+
+.col-2 {
+    flex: 1;
+    min-width: 300px;
+    padding: 20px;
+}
+
+.offer-img {
+    max-width: 100%;
+    height: auto;
+    transition: transform 0.3s ease;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.2));
+}
+
+.offer-img:hover {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.exclusive-label {
+    color: #ff4d4d;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 14px;
+    margin-bottom: 10px;
+    background: rgba(255, 77, 77, 0.1);
+    padding: 5px 10px;
+    border-radius: 5px;
+    display: inline-block;
+}
+
+h1 {
+    font-size: 36px;
+    color: #1a1a1a;
+    margin: 10px 0;
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+small {
+    color: #555;
+    font-size: 16px;
+    line-height: 1.6;
+    display: block;
+    margin-bottom: 20px;
+    font-weight: 400;
+}
+
+.btn {
+    display: inline-block;
+    background: #ff4d4d;
+    color: #fff;
+    padding: 12px 40px;
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 16px;
+    transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 3px 10px rgba(255, 77, 77, 0.3);
+}
+
+.btn:hover {
+    background: #e63939;
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(255, 77, 77, 0.5);
+}
+
+@media (max-width: 768px) {
+    .col-2 {
+        min-width: 100%;
+        text-align: center;
+    }
+    .offer {
+        padding: 20px;
+    }
+    h1 {
+        font-size: 28px;
+    }
+    .btn {
+        padding: 10px 30px;
+        font-size: 14px;
+    }
+}
+</style>
+<!-- ------- testimonial ------- -->
+<div class="testimonial">
+    <div class="small-container">
+        <h2 class="title">Đánh giá từ khách hàng</h2>
+        <div class="row">
+            <div class="col-3">
+                <i class="fa fa-quote-left"></i>
+                <p>Lorem Ipsum chỉ đơn giản là văn bản giả của ngành in ấn và sắp chữ. Lorem Ipsum đã là văn bản giả chủ chốt của ngành công nghiệp này từ trước đến nay</p>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <img src="images/user-1.png">
+                <h3>Kyo Sea</h3>
+            </div>
+
+            <div class="col-3">
+                <i class="fa fa-quote-left"></i>
+                <p>Lorem Ipsum chỉ đơn giản là văn bản giả của ngành in ấn và sắp chữ. Lorem Ipsum đã là văn bản giả chủ chốt của ngành công nghiệp này từ trước đến nay</p>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <img src="images/user-2.png">
+                <h3>Mike Smith</h3>
+            </div>
+
+            <div class="col-3">
+                <i class="fa fa-quote-left"></i>
+                <p>Lorem Ipsum chỉ đơn giản là văn bản giả của ngành in ấn và sắp chữ. Lorem Ipsum đã là văn bản giả chủ chốt của ngành công nghiệp này từ trước đến nay</p>
+                <div class="rating">
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star"></i>
+                    <i class="fa fa-star-o"></i>
+                </div>
+                <img src="images/user-3.png">
+                <h3>Mabel John</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ------- brands ------- -->
+<div class="brands">
+    <div class="small-container">
+        <div class="row">
+            <div class="col-5">
+                <img src="images/logo-godrej.png" alt="">
+            </div>
+            <div class="col-5">
+                <img src="images/logo-oppo.png" alt="">
+            </div>
+            <div class="col-5">
+                <img src="images/logo-coca-cola.png" alt="">
+            </div>
+            <div class="col-5">
+                <img src="images/logo-paypal.png" alt="">
+            </div>
+            <div class="col-5">
+                <img src="images/logo-philips.png" alt="">
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{web/footer::footer}">
+</th:block>
+
+<!-- -------- js for toggle menu -------- -->
+<script>
+    var MenuItems = document.getElementById("MenuItems");
+
+    MenuItems.style.maxHeight ="0px";
+
+    function menutoggle(){
+        if(MenuItems.style.maxHeight == "0px"){
+            MenuItems.style.maxHeight ="200px"
+        }
+        else{
+            MenuItems.style.maxHeight ="0px"
+        }
+    }
+</script>
+</body>
+</html>

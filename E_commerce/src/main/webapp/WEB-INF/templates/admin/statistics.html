@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Thống kê theo Danh mục</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
+    <!-- Google font -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/assets/css/bootstrap/css/bootstrap.min.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #858796;
+            --success-color: #1cc88a;
+            --border-radius: 0.35rem;
+            --card-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8f9fc;
+            padding: 20px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background-color: #f8f9fc;
+            border-bottom: 1px solid #e3e6f0;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-header h5 {
+            font-weight: 700;
+            color: #5a5c69;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .legend-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-right: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background-color: #f8f9fc;
+            transition: all 0.3s ease;
+        }
+        
+        .legend-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .category-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stats-card {
+            flex: 1;
+            min-width: 220px;
+            max-width: 250px;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            background-color: white;
+            border-left: 4px solid;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stats-card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .stats-card-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #5a5c69;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .stats-percentage {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background-color: rgba(28, 200, 138, 0.1);
+            color: var(--success-color);
+        }
+        
+        .view-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .view-btn {
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 20px;
+            background-color: #f8f9fc;
+            border: 1px solid #e3e6f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .view-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .view-btn:hover {
+            background-color: #eaecf4;
+        }
+        
+        .view-btn.active:hover {
+            background-color: #2e59d9;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .category-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .category-table th, .category-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e3e6f0;
+        }
+        
+        .category-table th {
+            background-color: #f8f9fc;
+            color: #5a5c69;
+            font-weight: 600;
+        }
+        
+        .category-table tr:hover {
+            background-color: #f8f9fc;
+        }
+        
+        .category-name {
+            display: flex;
+            align-items: center;
+        }
+        
+        .color-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e3e6f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-card {
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-pie mr-2"></i>Thống kê theo Danh mục</h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary" id="exportBtn">
+                                <i class="fas fa-file-export mr-1"></i>Xuất báo cáo
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="view-selector">
+                            <button class="view-btn active" data-view="chart">
+                                <i class="fas fa-chart-pie mr-1"></i>Biểu đồ
+                            </button>
+                            <button class="view-btn" data-view="table">
+                                <i class="fas fa-table mr-1"></i>Bảng dữ liệu
+                            </button>
+                        </div>
+                        
+                        <div id="chartView" class="tab-content active">
+                            <div class="chart-container">
+                                <div class="chart-wrapper">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                                <div id="chartLegend" class="legend-container"></div>
+                            </div>
+                            
+                            <div class="category-stats" id="categoryStats">
+                                <!-- Stats cards will be generated here -->
+                            </div>
+                        </div>
+                        
+                        <div id="tableView" class="tab-content">
+                            <div class="table-container">
+                                <table class="category-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Danh mục</th>
+                                            <th>Số lượng sản phẩm</th>
+                                            <th>Phần trăm</th>
+                                            <th>Phân bố</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="categoryTableBody">
+                                        <!-- Table rows will be generated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script th:inline="javascript">
+    /*<![CDATA[*/
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get data from Thymeleaf
+        var nameList = /*[[${nameList}]]*/ [];
+        var countList = /*[[${countList}]]*/ [];
+        
+        // Chart colors
+        var chartColors = [
+            '#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b', 
+            '#5a5c69', '#6610f2', '#fd7e14', '#20c9a6', '#6f42c1', 
+            '#e83e8c', '#6495ED', '#7B68EE', '#BA55D3', '#FF69B4'
+        ];
+        
+        // Calculate total for percentages
+        var total = countList.reduce((sum, count) => sum + count, 0);
+        
+        // Create doughnut chart
+        var ctx = document.getElementById('categoryChart').getContext('2d');
+        var myChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: nameList,
+                datasets: [{
+                    data: countList,
+                    backgroundColor: chartColors.slice(0, nameList.length),
+                    borderWidth: 1,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        titleColor: '#5a5c69',
+                        bodyColor: '#5a5c69',
+                        borderColor: '#dddfeb',
+                        borderWidth: 1,
+                        displayColors: true,
+                        caretSize: 6,
+                        callbacks: {
+                            label: function(context) {
+                                var label = context.label || '';
+                                var value = context.raw;
+                                var percentage = Math.round((value / total) * 100);
+                                return label + ': ' + value + ' sản phẩm (' + percentage + '%)';
+                            }
+                        }
+                    }
+                },
+                cutout: '65%',
+                animation: {
+                    animateScale: true,
+                    animateRotate: true
+                }
+            }
+        });
+        
+        // Generate custom legend
+        function generateLegend() {
+            var legendContainer = document.getElementById('chartLegend');
+            legendContainer.innerHTML = '';
+            
+            for (var i = 0; i < nameList.length; i++) {
+                var item = document.createElement('div');
+                item.className = 'legend-item';
+                
+                var colorBox = document.createElement('div');
+                colorBox.className = 'legend-color';
+                colorBox.style.backgroundColor = chartColors[i % chartColors.length];
+                
+                var text = document.createElement('span');
+                var percentage = Math.round((countList[i] / total) * 100);
+                text.textContent = nameList[i] + ' (' + percentage + '%)';
+                
+                item.appendChild(colorBox);
+                item.appendChild(text);
+                legendContainer.appendChild(item);
+            }
+        }
+        
+        // Generate stats cards
+        function generateStatsCards() {
+            var statsContainer = document.getElementById('categoryStats');
+            statsContainer.innerHTML = '';
+            
+            // Sort indexes by count (descending)
+            var indexes = Array.from(Array(nameList.length).keys())
+                .sort((a, b) => countList[b] - countList[a]);
+            
+            // Display top 5 or all if less than 5
+            var displayCount = Math.min(5, nameList.length);
+            
+            for (var i = 0; i < displayCount; i++) {
+                var idx = indexes[i];
+                var card = document.createElement('div');
+                card.className = 'stats-card';
+                card.style.borderLeftColor = chartColors[idx % chartColors.length];
+                
+                var percentage = Math.round((countList[idx] / total) * 100);
+                
+                card.innerHTML = `
+                    <div class="stats-card-title">${nameList[idx]}</div>
+                    <div class="stats-card-value">
+                        ${countList[idx]}
+                        <span class="stats-percentage">${percentage}%</span>
+                    </div>
+                `;
+                
+                statsContainer.appendChild(card);
+            }
+        }
+        
+        // Generate table rows
+        function generateTable() {
+            var tableBody = document.getElementById('categoryTableBody');
+            tableBody.innerHTML = '';
+            
+            for (var i = 0; i < nameList.length; i++) {
+                var percentage = Math.round((countList[i] / total) * 100);
+                var row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>
+                        <div class="category-name">
+                            <div class="color-indicator" style="background-color: ${chartColors[i % chartColors.length]}"></div>
+                            ${nameList[i]}
+                        </div>
+                    </td>
+                    <td>${countList[i]}</td>
+                    <td>${percentage}%</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%; background-color: ${chartColors[i % chartColors.length]}"></div>
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            }
+        }
+        
+        // Handle view switching
+        var viewButtons = document.querySelectorAll('.view-btn');
+        var tabContents = document.querySelectorAll('.tab-content');
+        
+        viewButtons.forEach(function(button) {
+            button.addEventListener('click', function() {
+                // Remove active class from all buttons and contents
+                viewButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(tab => tab.classList.remove('active'));
+                
+                // Add active class to clicked button and corresponding content
+                button.classList.add('active');
+                document.getElementById(button.dataset.view + 'View').classList.add('active');
+            });
+        });
+        
+        // Handle export button
+        document.getElementById('exportBtn').addEventListener('click', function() {
+            alert('Chức năng xuất báo cáo đang được phát triển.');
+        });
+        
+        // Initialize components
+        generateLegend();
+        generateStatsCards();
+        generateTable();
+    });
+    /*]]>*/
+    </script>
+</body>
+</html>
